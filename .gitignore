@@ -1,0 +1,56 @@
+# Logs & System Files
+*.log
+.DS_Store
+
+# Environment & Configuration
+.env
+.env.local
+.env.staging
+.env.testing
+.env.backup
+.env.production
+
+# IDE & Editor Configuration
+.phpactor.json
+.phpunit.result.cache
+/.fleet
+/.idea
+/.nova
+/.phpunit.cache
+/.vscode
+/.zed
+
+# Build & Dependency Artifacts
+/auth.json
+/node_modules
+/npm-debug.log*
+/yarn-error.log*
+/pnpm-debug.log*
+
+# Build Output
+/public/build
+/public/hot
+/public/storage
+
+# Storage Framework Cache & Runtime
+/storage/app/public
+/storage/logs
+/storage/framework/cache
+/storage/framework/sessions
+/storage/framework/testing
+/storage/framework/views
+/storage/debugbar
+
+# Security & Keys
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+/vendor
+
+# Local Development
+Homestead.json
+Homestead.yaml
+Thumbs.db
+
+# Postman environment files may contain secrets
+/Dummy Trendyol API Postman/*environment*.json

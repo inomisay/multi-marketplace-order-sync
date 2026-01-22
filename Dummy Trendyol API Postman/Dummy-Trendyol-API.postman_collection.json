@@ -1,0 +1,374 @@
+{
+	"info": {
+		"_postman_id": "dummy-trendyol-api-collection",
+		"name": "Dummy Trendyol Marketplace API",
+		"description": "Trendyol Marketplace API'sini simüle eden dummy REST API collection.\n\n## Kullanım\n\n1. Environment'ı import edin\n2. `sellerId`, `apiKey` ve `apiSecret` değerlerini ayarlayın\n3. İstekleri test edin\n\n## Authorization\n\nTüm isteklerde Basic Authentication kullanılır. Collection ayarlarından otomatik olarak eklenir.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"auth": {
+		"type": "basic",
+		"basic": [
+			{
+				"key": "username",
+				"value": "{{apiKey}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{apiSecret}}",
+				"type": "string"
+			}
+		]
+	},
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// User-Agent header'ı otomatik ekle",
+					"// Önce environment'tan, yoksa collection variable'dan al",
+					"let sellerId = pm.environment.get('sellerId') || pm.collectionVariables.get('sellerId') || pm.variables.get('sellerId') || '1000';",
+					"",
+					"// Mevcut User-Agent header'ını kontrol et ve güncelle",
+					"let userAgentHeader = pm.request.headers.get('User-Agent');",
+					"if (userAgentHeader) {",
+					"    pm.request.headers.upsert({",
+					"        key: 'User-Agent',",
+					"        value: sellerId + ' - SelfIntegration'",
+					"    });",
+					"} else {",
+					"    pm.request.headers.add({",
+					"        key: 'User-Agent',",
+					"        value: sellerId + ' - SelfIntegration'",
+					"    });",
+					"}"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://trendyol.borao.dev"
+		},
+		{
+			"key": "sellerId",
+			"value": "1000"
+		}
+	],
+	"item": [
+		{
+			"name": "Health Check",
+			"item": [
+				{
+					"name": "Health Check",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/health",
+							"host": ["{{baseUrl}}"],
+							"path": ["health"]
+						},
+						"description": "Sunucu durumunu kontrol eder."
+					},
+					"response": []
+				},
+				{
+					"name": "Root",
+					"request": {
+						"auth": {
+							"type": "noauth"
+						},
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/",
+							"host": ["{{baseUrl}}"],
+							"path": [""]
+						},
+						"description": "API ana endpoint'i."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Orders",
+			"item": [
+				{
+					"name": "Sipariş Paketlerini Çek (getOrders)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/integration/order/sellers/{{sellerId}}/orders?size=50&page=0",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "order", "sellers", "{{sellerId}}", "orders"],
+							"query": [
+								{
+									"key": "startDate",
+									"value": "{{$timestamp}}",
+									"description": "Başlangıç tarihi (timestamp ms)",
+									"disabled": true
+								},
+								{
+									"key": "endDate",
+									"value": "{{$timestamp}}",
+									"description": "Bitiş tarihi (timestamp ms)",
+									"disabled": true
+								},
+								{
+									"key": "page",
+									"value": "0",
+									"description": "Sayfa numarası"
+								},
+								{
+									"key": "size",
+									"value": "50",
+									"description": "Sayfa boyutu (max 200)"
+								},
+								{
+									"key": "status",
+									"value": "Created",
+									"description": "Sipariş statüsü filtresi",
+									"disabled": true
+								},
+								{
+									"key": "orderNumber",
+									"value": "",
+									"description": "Sipariş numarası filtresi",
+									"disabled": true
+								},
+								{
+									"key": "orderByField",
+									"value": "PackageLastModifiedDate",
+									"description": "Sıralama alanı",
+									"disabled": true
+								},
+								{
+									"key": "orderByDirection",
+									"value": "DESC",
+									"description": "Sıralama yönü (ASC/DESC)",
+									"disabled": true
+								},
+								{
+									"key": "shipmentPackageIds",
+									"value": "",
+									"description": "Paket ID filtresi",
+									"disabled": true
+								}
+							]
+						},
+						"description": "Sipariş paketlerini çeker.\n\n**Geçerli Statüler:**\n- Created, Picking, Invoiced, Shipped, Cancelled\n- Delivered, UnDelivered, Returned, Repack\n- AtCollectionPoint, UnPacked, UnSupplied"
+					},
+					"response": []
+				},
+				{
+					"name": "Sipariş Paketlerini Çek (Status Filtreli)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/integration/order/sellers/{{sellerId}}/orders?status=Created&size=50",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "order", "sellers", "{{sellerId}}", "orders"],
+							"query": [
+								{
+									"key": "status",
+									"value": "Created"
+								},
+								{
+									"key": "size",
+									"value": "50"
+								}
+							]
+						},
+						"description": "Created statüsündeki siparişleri çeker."
+					},
+					"response": []
+				},
+				{
+					"name": "Test Siparişi Oluştur",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer\": {\n    \"customerFirstName\": \"Test\",\n    \"customerLastName\": \"Müşteri\"\n  },\n  \"invoiceAddress\": {\n    \"addressText\": \"Test Mahallesi Test Sokak No:1\",\n    \"city\": \"İstanbul\",\n    \"district\": \"Kadıköy\",\n    \"invoiceFirstName\": \"Test\",\n    \"invoiceLastName\": \"Müşteri\",\n    \"phone\": \"5551234567\",\n    \"email\": \"test@example.com\"\n  },\n  \"lines\": [\n    {\n      \"barcode\": \"8680000000001\",\n      \"quantity\": 1,\n      \"discountPercentage\": 0\n    }\n  ],\n  \"seller\": {\n    \"sellerId\": {{sellerId}}\n  },\n  \"shippingAddress\": {\n    \"addressText\": \"Test Mahallesi Test Sokak No:1\",\n    \"city\": \"İstanbul\",\n    \"district\": \"Kadıköy\",\n    \"phone\": \"5551234567\",\n    \"shippingFirstName\": \"Test\",\n    \"shippingLastName\": \"Müşteri\",\n    \"email\": \"test@example.com\"\n  },\n  \"commercial\": false\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/integration/test/order/orders/core",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "test", "order", "orders", "core"]
+						},
+						"description": "Test siparişi oluşturur."
+					},
+					"response": []
+				},
+				{
+					"name": "Kurumsal Test Siparişi Oluştur",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"customer\": {\n    \"customerFirstName\": \"Kurumsal\",\n    \"customerLastName\": \"Müşteri\"\n  },\n  \"invoiceAddress\": {\n    \"addressText\": \"Kurumsal Mahallesi İş Sokak No:10\",\n    \"city\": \"İstanbul\",\n    \"district\": \"Şişli\",\n    \"invoiceFirstName\": \"Kurumsal\",\n    \"invoiceLastName\": \"Müşteri\",\n    \"phone\": \"5559876543\",\n    \"email\": \"kurumsal@firma.com\",\n    \"company\": \"Test Firma A.Ş.\",\n    \"invoiceTaxNumber\": \"1234567890\",\n    \"invoiceTaxOffice\": \"Şişli VD\"\n  },\n  \"lines\": [\n    {\n      \"barcode\": \"8680000000002\",\n      \"quantity\": 2,\n      \"discountPercentage\": 10\n    }\n  ],\n  \"seller\": {\n    \"sellerId\": {{sellerId}}\n  },\n  \"shippingAddress\": {\n    \"addressText\": \"Kurumsal Mahallesi İş Sokak No:10\",\n    \"city\": \"İstanbul\",\n    \"district\": \"Şişli\",\n    \"phone\": \"5559876543\",\n    \"shippingFirstName\": \"Kurumsal\",\n    \"shippingLastName\": \"Müşteri\",\n    \"email\": \"kurumsal@firma.com\"\n  },\n  \"commercial\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/integration/test/order/orders/core",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "test", "order", "orders", "core"]
+						},
+						"description": "Kurumsal faturalı test siparişi oluşturur.\n\n`commercial: true` olduğunda `company`, `invoiceTaxNumber` ve `invoiceTaxOffice` alanları zorunludur."
+					},
+					"response": []
+				}
+			]
+		},
+		{
+			"name": "Webhooks",
+			"item": [
+				{
+					"name": "Webhook Listele",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/integration/webhook/sellers/{{sellerId}}/webhooks",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "webhook", "sellers", "{{sellerId}}", "webhooks"]
+						},
+						"description": "Satıcıya ait tüm webhook'ları listeler."
+					},
+					"response": []
+				},
+				{
+					"name": "Webhook Oluştur (Basic Auth)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"url\": \"https://your-server.com/webhook\",\n  \"authenticationType\": \"BASIC_AUTHENTICATION\",\n  \"username\": \"webhook_user\",\n  \"password\": \"webhook_password\",\n  \"subscribedStatuses\": [\"CREATED\", \"SHIPPED\", \"DELIVERED\", \"CANCELLED\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/integration/webhook/sellers/{{sellerId}}/webhooks",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "webhook", "sellers", "{{sellerId}}", "webhooks"]
+						},
+						"description": "Basic Authentication ile webhook oluşturur.\n\n**Geçerli Statüler:**\n- CREATED, PICKING, INVOICED, SHIPPED, CANCELLED\n- DELIVERED, UNDELIVERED, RETURNED, UNSUPPLIED\n- AWAITING, UNPACKED, AT_COLLECTION_POINT, VERIFIED"
+					},
+					"response": []
+				},
+				{
+					"name": "Webhook Oluştur (API Key)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"url\": \"https://your-server.com/webhook\",\n  \"authenticationType\": \"API_KEY\",\n  \"apiKey\": \"your-api-key-here\",\n  \"subscribedStatuses\": [\"CREATED\", \"SHIPPED\", \"DELIVERED\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/integration/webhook/sellers/{{sellerId}}/webhooks",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "webhook", "sellers", "{{sellerId}}", "webhooks"]
+						},
+						"description": "API Key authentication ile webhook oluşturur.\n\nAPI Key, `x-api-key` header'ı olarak gönderilir."
+					},
+					"response": []
+				},
+				{
+					"name": "Webhook Güncelle",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"url\": \"https://your-server.com/updated-webhook\",\n  \"subscribedStatuses\": [\"CREATED\", \"SHIPPED\", \"DELIVERED\", \"CANCELLED\", \"RETURNED\"]\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/integration/webhook/sellers/{{sellerId}}/webhooks/{{webhookId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "webhook", "sellers", "{{sellerId}}", "webhooks", "{{webhookId}}"]
+						},
+						"description": "Mevcut webhook'u günceller.\n\n`webhookId` değişkenini ayarlamayı unutmayın."
+					},
+					"response": []
+				},
+				{
+					"name": "Webhook Sil",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/integration/webhook/sellers/{{sellerId}}/webhooks/{{webhookId}}",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "webhook", "sellers", "{{sellerId}}", "webhooks", "{{webhookId}}"]
+						},
+						"description": "Webhook'u siler.\n\n`webhookId` değişkenini ayarlamayı unutmayın."
+					},
+					"response": []
+				},
+				{
+					"name": "Webhook Aktif Yap",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/integration/webhook/sellers/{{sellerId}}/webhooks/{{webhookId}}/activate",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "webhook", "sellers", "{{sellerId}}", "webhooks", "{{webhookId}}", "activate"]
+						},
+						"description": "Pasif durumdaki webhook'u aktif yapar."
+					},
+					"response": []
+				},
+				{
+					"name": "Webhook Pasif Yap",
+					"request": {
+						"method": "PUT",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/integration/webhook/sellers/{{sellerId}}/webhooks/{{webhookId}}/deactivate",
+							"host": ["{{baseUrl}}"],
+							"path": ["integration", "webhook", "sellers", "{{sellerId}}", "webhooks", "{{webhookId}}", "deactivate"]
+						},
+						"description": "Aktif durumdaki webhook'u pasif yapar."
+					},
+					"response": []
+				}
+			]
+		}
+	]
+}
